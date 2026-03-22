@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard — Hostel MS</title>
+  <link rel="stylesheet" href="{% static 'css/dark.css' %}">
+</head>
+<body>
+<nav class="navbar">
+  <a class="navbar-brand" href="/student/"><span class="brand-dot"></span>Hostel <span>MS</span></a>
+  <div class="navbar-right">
+    <span class="navbar-role">Student</span>
+    <span class="navbar-user">{{ request.user.get_full_name|default:request.user.username }}</span>
+    <a href="/logout/" class="btn btn-outline btn-sm">Sign Out</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div>
+    <div class="page-kicker">Student Portal</div>
+    <div class="page-title">Welcome, {{ request.user.first_name|default:request.user.username }}</div>
+    <div class="page-subtitle">Manage your passes, view QR code and check notifications</div>
+  </div>
+  <a href="/passes/apply/" class="btn btn-blue btn-lg">+ Apply for Pass</a>
+</div>
+
+<div class="container">
+  <div class="card-grid card-grid-3">
+
+    <a class="card card-hover" href="/passes/apply/">
+      <span class="card-icon">📋</span>
+      <div class="card-kicker">Request</div>
+      <div class="card-title">Apply Out-Pass</div>
+      <div class="card-body">Request permission to leave campus for a few hours</div>
+    </a>
+
+    <a class="card card-hover" href="#">
+      <span class="card-icon">🏖️</span>
+      <div class="card-kicker">Request</div>
+      <div class="card-title">Apply Leave</div>
+      <div class="card-body">Request leave for multiple days with full details</div>
+    </a>
+
+    <a class="card card-hover" href="/students/my-qr/">
+      <span class="card-icon">📱</span>
+      <div class="card-kicker">Identity</div>
+      <div class="card-title">My QR Code</div>
+      <div class="card-body">Show this at the hostel and college gate for scanning</div>
+    </a>
+
+    <a class="card card-hover" href="/passes/my/">
+      <span class="card-icon">📜</span>
+      <div class="card-kicker">History</div>
+      <div class="card-title">My Pass History</div>
+      <div class="card-body">View all your past and pending pass requests</div>
+    </a>
+
+    <a class="card card-hover" href="/notifications/">
+      <span class="card-icon">🔔</span>
+      <div class="card-kicker">Alerts</div>
+      <div class="card-title">Notifications</div>
+      <div class="card-body">Approval alerts and system notifications</div>
+    </a>
+
+    <a class="card card-hover" href="/students/profile/">
+      <span class="card-icon">👤</span>
+      <div class="card-kicker">Account</div>
+      <div class="card-title">My Profile</div>
+      <div class="card-body">View your hostel details and contact information</div>
+    </a>
+
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications — Hostel MS</title>
+  <link rel="stylesheet" href="{% static 'css/dark.css' %}">
+</head>
+<body>
+<nav class="navbar">
+  <a class="navbar-brand" href="/student/"><span class="brand-dot"></span>Hostel <span>MS</span></a>
+  <div class="navbar-right">
+    <span class="navbar-role">Student</span>
+    <a href="/logout/" class="btn btn-outline btn-sm">Sign Out</a>
+  </div>
+</nav>
+<div class="page-header">
+  <div>
+    <div class="page-kicker">Inbox</div>
+    <div class="page-title">Notifications</div>
+    <div class="page-subtitle">{{ notifications|length }} message(s)</div>
+  </div>
+</div>
+<div class="container-sm">
+  <a href="/student/" class="back-link">← Back to Dashboard</a>
+  {% if notifications %}
+    {% for n in notifications %}
+    <div class="notif-item">
+      <div class="notif-msg">{{ n.message }}</div>
+      <div class="notif-time">{{ n.sent_at|date:"d M Y, h:i A" }}</div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <span class="empty-icon">🔔</span>
+      <div class="empty-title">No notifications yet</div>
+      <div class="empty-sub">You will be notified when your pass is approved or rejected.</div>
+    </div>
+  {% endif %}
+</div>
+</body>
+</html>

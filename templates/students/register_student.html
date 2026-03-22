@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register Student — Hostel MS</title>
+  <link rel="stylesheet" href="{% static 'css/dark.css' %}">
+</head>
+<body>
+<nav class="navbar">
+  <a class="navbar-brand" href="/warden/"><span class="brand-dot" style="background:var(--green)"></span>Hostel <span>MS</span></a>
+  <div class="navbar-right">
+    <span class="navbar-role" style="color:var(--green);border-color:rgba(34,197,94,0.3);background:var(--green-dim)">Warden</span>
+    <a href="/logout/" class="btn btn-outline btn-sm">Sign Out</a>
+  </div>
+</nav>
+<div class="page-header">
+  <div>
+    <div class="page-kicker">New Entry</div>
+    <div class="page-title">Register Student</div>
+    <div class="page-subtitle">QR code will be auto-generated on registration</div>
+  </div>
+</div>
+<div class="container-sm">
+  <a href="/students/all/" class="back-link">← Back to All Students</a>
+  <div class="msg msg-info">The roll number will be used as the student's login username.</div>
+  <form method="POST">
+    {% csrf_token %}
+    <div class="form-section">
+      <div class="form-section-title">Personal Details</div>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="name" required placeholder="e.g. Ravi Kumar">
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Roll Number</label><input type="text" name="roll_number" required placeholder="e.g. CS2021001"></div>
+        <div class="form-group"><label>Login Password</label><input type="password" name="password" required placeholder="Set a password"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Department</label><input type="text" name="department" required placeholder="e.g. Computer Science"></div>
+        <div class="form-group"><label>Room Number</label><input type="text" name="room_number" required placeholder="e.g. B-204"></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">Contact Details</div>
+      <div class="form-row">
+        <div class="form-group"><label>Student Phone</label><input type="text" name="phone" required placeholder="10 digit number"></div>
+        <div class="form-group"><label>Parent Phone</label><input type="text" name="parent_phone" required placeholder="10 digit number"></div>
+      </div>
+      <div class="form-group"><label>Email Address</label><input type="email" name="email" required placeholder="student@example.com"></div>
+    </div>
+    <button type="submit" class="btn btn-green btn-full btn-lg">Register + Generate QR →</button>
+  </form>
+</div>
+</body>
+</html>

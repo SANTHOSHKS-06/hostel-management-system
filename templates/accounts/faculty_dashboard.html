@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Dashboard — Hostel MS</title>
+  <link rel="stylesheet" href="{% static 'css/dark.css' %}">
+</head>
+<body>
+<nav class="navbar">
+  <a class="navbar-brand" href="/faculty/"><span class="brand-dot" style="background:var(--amber)"></span>Hostel <span>MS</span></a>
+  <div class="navbar-right">
+    <span class="navbar-role" style="color:var(--amber);border-color:rgba(245,158,11,0.3);background:var(--amber-dim)">Faculty</span>
+    <span class="navbar-user">{{ request.user.get_full_name|default:request.user.username }}</span>
+    <a href="/logout/" class="btn btn-outline btn-sm">Sign Out</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div>
+    <div class="page-kicker" style="color:var(--amber)">Faculty Portal</div>
+    <div class="page-title">Absence Monitor</div>
+    <div class="page-subtitle">Track student movement and overdue alerts</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card-grid card-grid-3">
+
+    <a class="card card-hover" href="/passes/overdue/" style="border-color:rgba(239,68,68,0.3);background:var(--red-dim)">
+      <span class="card-icon">⚠️</span>
+      <div class="card-kicker card-kicker-red">Alert</div>
+      <div class="card-title">Overdue Alerts</div>
+      <div class="card-body">Students who have exceeded their approved return deadline</div>
+    </a>
+
+    <a class="card card-hover" href="/passes/out/">
+      <span class="card-icon">📊</span>
+      <div class="card-kicker card-kicker-green">Live</div>
+      <div class="card-title">Students Out Now</div>
+      <div class="card-body">All students currently outside the hostel campus</div>
+    </a>
+
+    <a class="card card-hover" href="/passes/all/">
+      <span class="card-icon">📜</span>
+      <div class="card-kicker">Report</div>
+      <div class="card-title">Full Pass Report</div>
+      <div class="card-body">Complete audit trail of all pass requests and approvals</div>
+    </a>
+
+  </div>
+</div>
+</body>
+</html>

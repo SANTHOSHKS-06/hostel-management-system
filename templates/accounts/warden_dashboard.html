@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warden Dashboard — Hostel MS</title>
+  <link rel="stylesheet" href="{% static 'css/dark.css' %}">
+</head>
+<body>
+<nav class="navbar">
+  <a class="navbar-brand" href="/warden/"><span class="brand-dot"></span>Hostel <span>MS</span></a>
+  <div class="navbar-right">
+    <span class="navbar-role" style="color:var(--green);border-color:rgba(34,197,94,0.3);background:var(--green-dim)">Warden</span>
+    <span class="navbar-user">{{ request.user.get_full_name|default:request.user.username }}</span>
+    <a href="/logout/" class="btn btn-outline btn-sm">Sign Out</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div>
+    <div class="page-kicker" style="color:var(--green)">Warden Portal</div>
+    <div class="page-title">Control Centre</div>
+    <div class="page-subtitle">Approve passes · Scan gate · Monitor students</div>
+  </div>
+  <a href="/passes/pending/" class="btn btn-green btn-lg">View Pending →</a>
+</div>
+
+<div class="container">
+  <div class="card-grid card-grid-3">
+
+    <a class="card card-hover" href="/passes/pending/" style="border-color:rgba(245,158,11,0.3);background:var(--amber-dim)">
+      <span class="card-icon">⏳</span>
+      <div class="card-kicker" style="color:var(--amber)">Action Required</div>
+      <div class="card-title">Pending Requests</div>
+      <div class="card-body">Review and approve or reject student pass requests</div>
+    </a>
+
+    <a class="card card-hover" href="/gate/hostel/">
+      <span class="card-icon">📷</span>
+      <div class="card-kicker">Gate — Checkpoint 1</div>
+      <div class="card-title">Scan — Hostel Gate</div>
+      <div class="card-body">Scan student QR to log exit or entry at hostel gate</div>
+    </a>
+
+    <a class="card card-hover" href="/passes/out/">
+      <span class="card-icon">📊</span>
+      <div class="card-kicker" style="color:var(--green)">Live</div>
+      <div class="card-title">Students Out Now</div>
+      <div class="card-body">View all students currently outside the hostel</div>
+    </a>
+
+    <a class="card card-hover" href="/passes/overdue/" style="border-color:rgba(239,68,68,0.3)">
+      <span class="card-icon">⚠️</span>
+      <div class="card-kicker card-kicker-red">Alert</div>
+      <div class="card-title">Overdue Students</div>
+      <div class="card-body">Students who have not returned by their deadline</div>
+    </a>
+
+    <a class="card card-hover" href="/passes/all/">
+      <span class="card-icon">📜</span>
+      <div class="card-kicker">Records</div>
+      <div class="card-title">Full Pass Log</div>
+      <div class="card-body">Complete history of all pass requests and exits</div>
+    </a>
+
+    <a class="card card-hover" href="/students/all/">
+      <span class="card-icon">👥</span>
+      <div class="card-kicker">Directory</div>
+      <div class="card-title">All Students</div>
+      <div class="card-body">View student profiles, QR codes and room details</div>
+    </a>
+
+  </div>
+</div>
+</body>
+</html>

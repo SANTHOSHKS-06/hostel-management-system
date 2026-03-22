@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Dashboard — Hostel MS</title>
+  <link rel="stylesheet" href="{% static 'css/dark.css' %}">
+</head>
+<body>
+<nav class="navbar">
+  <a class="navbar-brand" href="/security/"><span class="brand-dot" style="background:var(--red)"></span>Hostel <span>MS</span></a>
+  <div class="navbar-right">
+    <span class="navbar-role" style="color:var(--red);border-color:rgba(239,68,68,0.3);background:var(--red-dim)">Security</span>
+    <span class="navbar-user">{{ request.user.get_full_name|default:request.user.username }}</span>
+    <a href="/logout/" class="btn btn-outline btn-sm">Sign Out</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div>
+    <div class="page-kicker" style="color:var(--red)">Security Portal</div>
+    <div class="page-title">College Gate</div>
+    <div class="page-subtitle">Verify student passes at the main college gate</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card-grid card-grid-2">
+
+    <a class="card card-hover" href="/gate/college/" style="border-color:rgba(239,68,68,0.3)">
+      <span class="card-icon">📷</span>
+      <div class="card-kicker card-kicker-red">Checkpoint 2</div>
+      <div class="card-title">Scan QR — College Gate</div>
+      <div class="card-body">Verify hostel gate clearance before allowing campus exit. Student must be cleared at hostel gate first.</div>
+    </a>
+
+    <a class="card card-hover" href="/passes/out/">
+      <span class="card-icon">📜</span>
+      <div class="card-kicker">Records</div>
+      <div class="card-title">Students Out Now</div>
+      <div class="card-body">View all students currently logged as outside campus</div>
+    </a>
+
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark Sci-Fi Hackathon</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Syne:wght@400..800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --primary: #00ff88;
+            --secondary: #a855f7;
+            --text-body: #f0ede8;
+            --text-muted: rgba(240, 237, 232, 0.55);
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --card-border: rgba(255, 255, 255, 0.09);
+            --card-border-hover: rgba(0, 255, 136, 0.4);
+        }
+
+        /* 
+         * GLOBAL & RESET 
+         */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: all 0.2s ease;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-body);
+            font-family: 'Syne', sans-serif;
+            font-weight: 400;
+            line-height: 1.7;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 
+         * TYPOGRAPHY 
+         */
+        h1, h2, h3, h4, h5, h6, .display {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-body);
+        }
+
+        .label, .code, .badge, .section-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .highlight-green {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .highlight-purple {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .date, .entity {
+            color: var(--primary);
+            font-weight: 400; /* Key dates and named entities colored inline, never bolded separately */
+        }
+        
+        .entity-purple {
+            color: var(--secondary);
+            font-weight: 400;
+        }
+
+        /* 
+         * BACKGROUND - Starfield & Plus Markers 
+         */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .content-layer {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 
+         * NAVIGATION 
+         */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(5, 5, 5, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--card-border);
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 48px;
+        }
+
+        .nav-brand {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 18px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-brand .accent {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-link {
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            color: var(--text-muted);
+            text-decoration: none;
+            opacity: 1;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--text-body);
+            transform: translateY(-1px);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: var(--primary);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-link:hover::after {
+            transform: scaleX(1);
+        }
+
+        /* 
+         * SECTION LABELS 
+         */
+        .section-label-container {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 64px 0 32px 0;
+        }
+
+        .section-label {
+            color: rgba(0, 255, 136, 0.6);
+            letter-spacing: 0.25em;
+        }
+
+        .section-rule {
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.09);
+        }
+
+        /* 
+         * CARDS 
+         */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 24px;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        /* Interactive elements lift effect */
+        .card.interactive:hover, .btn:hover, .nav-link:hover {
+            transform: translateY(-1px);
+        }
+
+        .card.interactive:hover {
+            border-color: var(--card-border-hover);
+        }
+
+        /* 
+         * BUTTONS 
+         */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            border-radius: 6px;
+            padding: 10px 22px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #050505;
+            font-weight: 700;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #00e87a;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            font-weight: 600;
+            border: 1px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        .btn-ghost:hover {
+            color: var(--text-body);
+            border-color: var(--card-border-hover);
+            background: rgba(0, 255, 136, 0.05); /* very subtle hover */
+        }
+
+        /* 
+         * BADGES / PILLS 
+         */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            letter-spacing: 0.1em;
+            font-size: 10px;
+        }
+
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .badge-green {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(0, 255, 136, 0.25);
+        }
+        .badge-green .badge-dot { background: var(--primary); }
+
+        .badge-purple {
+            background: rgba(168, 85, 247, 0.12);
+            color: var(--secondary);
+            border: 1px solid rgba(168, 85, 247, 0.25);
+        }
+        .badge-purple .badge-dot { background: var(--secondary); }
+
+        .badge-neutral {
+            background: rgba(240, 237, 232, 0.07);
+            color: var(--text-body);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+        .badge-neutral .badge-dot { background: var(--text-muted); }
+
+        /* 
+         * LAYOUT UTILS 
+         */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 100px 24px 64px 24px;
+        }
+
+        .grid {
+            display: grid;
+            gap: 24px;
+        }
+
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+        .header-content {
+            margin: 80px 0;
+            max-width: 700px;
+        }
+
+        .header-content h1 {
+            font-size: 56px;
+            line-height: 1.1;
+            margin-bottom: 24px;
+        }
+
+        .header-content p {
+            font-size: 18px;
+            color: var(--text-muted);
+            margin-bottom: 32px;
+        }
+        
+        .flex { display: flex; }
+        .gap-2 { gap: 8px; }
+        .gap-3 { gap: 12px; }
+        .gap-4 { gap: 16px; }
+        .wrap { flex-wrap: wrap; }
+        .items-center { align-items: center; }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .header-content h1 { font-size: 40px; }
+            nav { padding: 16px 24px; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Starfield Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#" class="nav-brand">SYSTEM<span class="accent">2026</span></a>
+        <div class="nav-links">
+            <a href="#" class="nav-link">OVERVIEW</a>
+            <a href="#" class="nav-link">SCHEDULE</a>
+            <a href="#" class="nav-link">SPONSORS</a>
+            <a href="#" class="btn btn-outline" style="padding: 6px 14px; font-size: 12px;">LOGIN</a>
+        </div>
+    </nav>
+
+    <div class="content-layer">
+        <div class="container">
+            
+            <!-- Hero Section -->
+            <div class="header-content">
+                <div class="flex gap-3 mb-4" style="margin-bottom: 24px;">
+                    <span class="badge badge-green">
+                        <span class="badge-dot"></span>
+                        SYSTEM ONLINE
+                    </span>
+                    <span class="badge badge-purple">
+                        REGISTRATION OPEN
+                    </span>
+                </div>
+                
+                <h1>Build the next generation of <span class="highlight-green">decentralized</span> networks.</h1>
+                
+                <p>
+                    Join <span class="entity">HackTheFuture</span> from <span class="date">October 12–14</span> to forge new 
+                    protocols in a dark sci-fi coding marathon. Experience true glassmorphism, 
+                    <span class="highlight-purple">duotone highlights</span>, and ultra-fast transitions. Space noir aesthetics meets modern engineering.
+                </p>
+
+                <div class="flex gap-4 wrap mt-4">
+                    <button class="btn btn-primary">DEPLOY PROJECT</button>
+                    <button class="btn btn-ghost">READ DOCS</button>
+                </div>
+            </div>
+
+            <!-- UI Components Demo -->
+            <div class="section-label-container">
+                <span class="section-label">01 // BOUNTIES</span>
+                <div class="section-rule"></div>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="card interactive">
+                    <div class="flex items-center gap-3 mb-3" style="margin-bottom: 12px;">
+                        <span class="badge badge-green"><span class="badge-dot"></span>CORE</span>
+                        <h3 style="font-size: 20px;">Quantum Encryption</h3>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 15px; margin-bottom: 20px;">
+                        Implement a post-quantum cryptographic protocol using <span class="entity-purple">Lattice-based</span> methods. 
+                        Submissions must deploy to the testnet by <span class="date">Day 2</span>.
+                    </p>
+                    <div class="flex gap-3">
+                        <span class="badge badge-neutral">10,000 USDC</span>
+                    </div>
+                </div>
+
+                <div class="card interactive">
+                    <div class="flex items-center gap-3 mb-3" style="margin-bottom: 12px;">
+                        <span class="badge badge-purple"><span class="badge-dot"></span>UI/UX</span>
+                        <h3 style="font-size: 20px;">Neural Interface</h3>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 15px; margin-bottom: 20px;">
+                        Design a zero-friction transaction flow leveraging <span class="highlight-green">headless</span> components. 
+                        Minimal bloat, high signal-to-noise ratio.
+                    </p>
+                    <div class="flex gap-3">
+                        <span class="badge badge-neutral">5,000 USDC</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-label-container">
+                <span class="section-label">02 // ARCHITECTURE</span>
+                <div class="section-rule"></div>
+            </div>
+
+            <div class="grid grid-3">
+                <div class="card interactive">
+                    <span class="label" style="color: var(--text-muted); display: block; margin-bottom: 8px;">NODE 01</span>
+                    <h4 style="margin-bottom: 8px; font-size: 18px;">Consensus</h4>
+                    <p style="color: var(--text-muted); font-size: 14px;">Propagating blocks through the void.</p>
+                </div>
+                <div class="card interactive">
+                    <span class="label" style="color: var(--text-muted); display: block; margin-bottom: 8px;">NODE 02</span>
+                    <h4 style="margin-bottom: 8px; font-size: 18px;">Storage</h4>
+                    <p style="color: var(--text-muted); font-size: 14px;">Immutable data layers distributed globally.</p>
+                </div>
+                <div class="card interactive">
+                    <span class="label" style="color: var(--text-muted); display: block; margin-bottom: 8px;">NODE 03</span>
+                    <h4 style="margin-bottom: 8px; font-size: 18px;">Compute</h4>
+                    <p style="color: var(--text-muted); font-size: 14px;">Zero-knowledge proofs executed verbatim.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Script to generate Starfield -->
+    <script>
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            drawStarfield();
+        }
+
+        window.addEventListener('resize', resize);
+
+        function drawStarfield() {
+            ctx.clearRect(0, 0, width, height);
+            
+            // Generate Stars
+            const starCount = Math.floor((width * height) / 1200); // density
+            
+            for(let i=0; i<starCount; i++) {
+                const x = Math.random() * width;
+                const y = Math.random() * height;
+                const size = Math.random() * 0.5 + 1; // 1 to 1.5px
+                
+                // Color selection
+                const colorRand = Math.random();
+                let r, g, b, a;
+                
+                if (colorRand < 0.6) {
+                    // White
+                    r = 255; g = 255; b = 255;
+                    a = Math.random() * 0.4 + 0.4; // 0.4 - 0.8
+                } else if (colorRand < 0.8) {
+                    // Green
+                    r = 0; g = 255; b = 136;
+                    a = 0.4;
+                } else {
+                    // Purple
+                    r = 168; g = 85; b = 247;
+                    a = 0.4;
+                }
+                
+                const gradient = ctx.createRadialGradient(x, y, 0, x, y, size);
+                gradient.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${a})`);
+                gradient.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+                
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Generate Plus Markers
+            const plusCount = Math.floor((width * height) / 40000);
+            
+            for(let i=0; i<plusCount; i++) {
+                const x = Math.random() * width;
+                const y = Math.random() * height;
+                
+                const isGreen = Math.random() > 0.5;
+                const a = Math.random() * 0.2 + 0.2; // 0.2 - 0.4
+                
+                ctx.strokeStyle = isGreen ? `rgba(0, 255, 136, ${a})` : `rgba(255, 255, 255, ${a})`;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                // Horizontal line
+                ctx.moveTo(x - 4, y);
+                ctx.lineTo(x + 4, y);
+                // Vertical line
+                ctx.moveTo(x, y - 4);
+                ctx.lineTo(x, y + 4);
+                ctx.stroke();
+            }
+        }
+
+        resize();
+    </script>
+</body>
+</html>

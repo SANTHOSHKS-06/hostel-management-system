@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pending Requests — Hostel MS</title>
+  <link rel="stylesheet" href="{% static 'css/dark.css' %}">
+</head>
+<body>
+<nav class="navbar">
+  <a class="navbar-brand" href="/warden/"><span class="brand-dot" style="background:var(--green)"></span>Hostel <span>MS</span></a>
+  <div class="navbar-right">
+    <span class="navbar-role" style="color:var(--green);border-color:rgba(34,197,94,0.3);background:var(--green-dim)">Warden</span>
+    <a href="/logout/" class="btn btn-outline btn-sm">Sign Out</a>
+  </div>
+</nav>
+<div class="page-header">
+  <div>
+    <div class="page-kicker" style="color:var(--amber)">Action Required</div>
+    <div class="page-title">Pending Requests</div>
+    <div class="page-subtitle">{{ pending|length }} request(s) awaiting your decision</div>
+  </div>
+</div>
+<div class="container">
+  <a href="/warden/" class="back-link">← Back to Dashboard</a>
+  {% if pending %}
+    {% for req in pending %}
+    <div class="pending-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+        <div>
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--blue);margin-bottom:6px">{{ req.get_pass_type_display }}</div>
+          <div style="font-size:18px;font-weight:700;color:var(--text);letter-spacing:-0.02em">{{ req.student.name }}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">{{ req.student.roll_number }} · Room {{ req.student.room_number }} · {{ req.student.department }}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:11px;color:var(--muted)">Submitted</div>
+          <div style="font-size:12px;font-weight:500;color:var(--text)">{{ req.created_at|date:"d M Y, h:i A" }}</div>
+        </div>
+      </div>
+      <div class="pending-card-meta">
+        <div>
+          <div class="meta-label">Reason</div>
+          <div class="meta-value">{{ req.reason }}</div>
+        </div>
+        <div>
+          <div class="meta-label">Destination</div>
+          <div class="meta-value">{{ req.destination }}</div>
+        </div>
+        <div>
+          <div class="meta-label">Return By</div>
+          <div class="meta-value" style="color:var(--amber)">{{ req.return_deadline|date:"d M Y, h:i A" }}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <a href="/passes/approve/{{ req.id }}/" class="btn btn-green">✓ Approve</a>
+        <a href="/passes/reject/{{ req.id }}/" class="btn btn-red">✕ Reject</a>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <span class="empty-icon">✅</span>
+      <div class="empty-title">No pending requests</div>
+      <div class="empty-sub">All pass requests have been reviewed.</div>
+    </div>
+  {% endif %}
+</div>
+</body>
+</html>

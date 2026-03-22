@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile — Hostel MS</title>
+  <link rel="stylesheet" href="{% static 'css/dark.css' %}">
+</head>
+<body>
+<nav class="navbar">
+  <a class="navbar-brand" href="/student/"><span class="brand-dot"></span>Hostel <span>MS</span></a>
+  <div class="navbar-right">
+    <span class="navbar-role">Student</span>
+    <a href="/logout/" class="btn btn-outline btn-sm">Sign Out</a>
+  </div>
+</nav>
+<div class="page-header">
+  <div>
+    <div class="page-kicker">Account</div>
+    <div class="page-title">My Profile</div>
+  </div>
+</div>
+<div class="container-sm">
+  <a href="/student/" class="back-link">← Back to Dashboard</a>
+  {% if error %}
+    <div class="msg msg-error">{{ error }}</div>
+  {% else %}
+  <div class="profile-card">
+    <div class="profile-header-bg">
+      <div class="profile-avatar">👤</div>
+      <div class="profile-name">{{ student.name }}</div>
+      <div class="profile-roll">{{ student.roll_number }}</div>
+    </div>
+    <div class="profile-body">
+      <div class="profile-row">
+        <span class="profile-label">Department</span>
+        <span class="profile-value">{{ student.department }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-label">Room Number</span>
+        <span class="profile-value">{{ student.room_number }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-label">Phone</span>
+        <span class="profile-value">{{ student.phone }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-label">Parent Phone</span>
+        <span class="profile-value">{{ student.parent_phone }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-label">Email</span>
+        <span class="profile-value">{{ student.email }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-label">Registered On</span>
+        <span class="profile-value">{{ student.created_at|date:"d M Y" }}</span>
+      </div>
+      <div style="margin-top:20px">
+        <a href="/students/my-qr/" class="btn btn-blue">View My QR Code →</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+</body>
+</html>

@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College Gate Scanner — Hostel MS</title>
+  <link rel="stylesheet" href="{% static 'css/dark.css' %}">
+</head>
+<body>
+<nav class="navbar">
+  <a class="navbar-brand" href="/security/"><span class="brand-dot" style="background:var(--red)"></span>Hostel <span>MS</span></a>
+  <div class="navbar-right">
+    <span class="navbar-role" style="color:var(--red);border-color:rgba(239,68,68,0.3);background:var(--red-dim)">College Gate</span>
+    <a href="/logout/" class="btn btn-outline btn-sm">Sign Out</a>
+  </div>
+</nav>
+<div class="page-header">
+  <div>
+    <div class="page-kicker" style="color:var(--red)">Checkpoint 2</div>
+    <div class="page-title">College Gate Scanner</div>
+    <div class="page-subtitle">Student must be cleared at hostel gate before campus exit</div>
+  </div>
+</div>
+<div class="container-sm">
+  <a href="/security/" class="back-link">← Back to Dashboard</a>
+
+  <div class="card">
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="upload-area">
+        <label class="upload-label" for="qr-input">
+          <span class="upload-icon">📷</span>
+          <div class="upload-title">Upload QR Code Image</div>
+          <div class="upload-sub">Verify hostel gate clearance before allowing campus exit</div>
+        </label>
+        <input type="file" id="qr-input" name="qr_image" accept="image/*" capture="environment"
+               onchange="document.getElementById('file-name').textContent = this.files[0].name">
+        <div id="file-name"></div>
+      </div>
+      <button type="submit" class="btn btn-red btn-full btn-lg">Verify QR Code →</button>
+    </form>
+  </div>
+
+  {% if result %}
+    {% if result.status == 'allowed' %}
+    <div class="result-wrap result-allowed">
+      <span class="result-icon">✅</span>
+      <div class="result-headline">{% if result.action == 'exit' %}Campus Exit Allowed{% else %}Campus Entry Recorded{% endif %}</div>
+      <div style="height:1px;background:rgba(34,197,94,0.2);margin:16px 0"></div>
+      <div class="result-detail"><strong>{{ result.student.name }}</strong></div>
+      <div class="result-detail">Room {{ result.student.room_number }} · {{ result.student.department }}</div>
+      <div class="result-detail">Roll No: {{ result.student.roll_number }}</div>
+      <div class="result-detail">Return by: <strong style="color:var(--amber)">{{ result.pass.return_deadline }}</strong></div>
+      <span class="badge badge-blue" style="margin-top:12px">{{ result.pass.get_pass_type_display }}</span>
+    </div>
+
+    {% elif result.status == 'denied' %}
+    <div class="result-wrap result-denied">
+      <span class="result-icon">❌</span>
+      <div class="result-headline">Not Cleared at Hostel Gate</div>
+      <div style="height:1px;background:rgba(239,68,68,0.2);margin:16px 0"></div>
+      <div class="result-detail"><strong>{{ result.student.name }}</strong></div>
+      <div class="result-detail">Student has not been scanned at the hostel gate yet.</div>
+    </div>
+
+    {% elif result.status == 'invalid' %}
+    <div class="result-wrap result-invalid">
+      <span class="result-icon">⚠️</span>
+      <div class="result-headline">Invalid QR Code</div>
+      <div style="height:1px;background:rgba(245,158,11,0.2);margin:16px 0"></div>
+      <div class="result-detail">Could not read the QR code. Try again with a clearer image.</div>
+    </div>
+
+    {% else %}
+    <div class="result-wrap result-invalid">
+      <span class="result-icon">⚠️</span>
+      <div class="result-headline">Error</div>
+      <div style="height:1px;background:rgba(245,158,11,0.2);margin:16px 0"></div>
+      <div class="result-detail">{{ result.message }}</div>
+    </div>
+    {% endif %}
+  {% endif %}
+</div>
+</body>
+</html>

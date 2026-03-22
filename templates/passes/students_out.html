@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Students Out Now — Hostel MS</title>
+  <link rel="stylesheet" href="{% static 'css/dark.css' %}">
+</head>
+<body>
+<nav class="navbar">
+  <a class="navbar-brand" href="/{% if request.user.userprofile.role == 'faculty' %}faculty{% else %}warden{% endif %}/"><span class="brand-dot" style="background:var(--green)"></span>Hostel <span>MS</span></a>
+  <div class="navbar-right">
+    <span class="navbar-role" style="color:var(--green);border-color:rgba(34,197,94,0.3);background:var(--green-dim)">{{ request.user.userprofile.role|upper }}</span>
+    <span class="navbar-user">{{ request.user.get_full_name|default:request.user.username }}</span>
+    <a href="/logout/" class="btn btn-outline btn-sm">Sign Out</a>
+  </div>
+</nav>
+<div class="page-header">
+  <div>
+    <div class="page-kicker" style="color:var(--green)">Live Tracking</div>
+    <div class="page-title">Students Out Now</div>
+    <div class="page-subtitle">{{ out|length }} student(s) currently outside</div>
+  </div>
+</div>
+<div class="container">
+ <a href="/{% if request.user.userprofile.role == 'faculty' %}faculty{% else %}warden{% endif %}/" class="back-link">← Back to Dashboard</a>
+  {% if out %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th><th>Room</th><th>Destination</th>
+          <th>Exited At</th><th>Return By</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in out %}
+        <tr>
+          <td><div class="td-primary">{{ p.student.name }}</div><div class="td-sub">{{ p.student.roll_number }}</div></td>
+          <td>{{ p.student.room_number }}</td>
+          <td>{{ p.destination }}</td>
+          <td>{{ p.hostel_exit_at|date:"d M, h:i A" }}</td>
+          <td style="font-weight:500;color:var(--amber)">{{ p.return_deadline|date:"d M, h:i A" }}</td>
+          <td><span class="badge badge-blue">{{ p.get_current_status_display }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <span class="empty-icon">🏠</span>
+      <div class="empty-title">All students are in</div>
+      <div class="empty-sub">No students are currently outside the hostel.</div>
+    </div>
+  {% endif %}
+</div>
+</body>
+</html>

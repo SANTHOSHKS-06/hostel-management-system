@@ -1,0 +1,52 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Pass Records — Hostel MS</title>
+  <link rel="stylesheet" href="{% static 'css/dark.css' %}">
+</head>
+<body>
+<nav class="navbar">
+  <a class="navbar-brand" href="/{% if request.user.userprofile.role == 'faculty' %}faculty{% else %}warden{% endif %}/"><span class="brand-dot" style="background:var(--green)"></span>Hostel <span>MS</span></a>
+  <div class="navbar-right">
+    <span class="navbar-role" style="color:var(--green);border-color:rgba(34,197,94,0.3);background:var(--green-dim)">{{ request.user.userprofile.role|upper }}</span>
+    <span class="navbar-user">{{ request.user.get_full_name|default:request.user.username }}</span>
+    <a href="/logout/" class="btn btn-outline btn-sm">Sign Out</a>
+  </div>
+</nav>
+<div class="page-header">
+  <div>
+    <div class="page-kicker">Audit Log</div>
+    <div class="page-title">All Pass Records</div>
+    <div class="page-subtitle">{{ all_passes|length }} total records</div>
+  </div>
+</div>
+<div class="container">
+  <a href="/{% if request.user.userprofile.role == 'faculty' %}faculty{% else %}warden{% endif %}/" class="back-link">← Back to Dashboard</a>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th><th>Type</th><th>Destination</th>
+          <th>Departure</th><th>Return By</th><th>Status</th><th>Submitted</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in all_passes %}
+        <tr>
+          <td><div class="td-primary">{{ p.student.name }}</div><div class="td-sub">{{ p.student.roll_number }}</div></td>
+          <td>{{ p.get_pass_type_display }}</td>
+          <td>{{ p.destination }}</td>
+          <td>{{ p.departure_date }}</td>
+          <td>{{ p.return_deadline|date:"d M, h:i A" }}</td>
+          <td><span class="badge badge-{{ p.status }}">{{ p.get_status_display }}</span></td>
+          <td>{{ p.created_at|date:"d M Y" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

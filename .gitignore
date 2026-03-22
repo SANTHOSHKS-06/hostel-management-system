@@ -1,0 +1,33 @@
+# Virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Database
+db.sqlite3
+*.sql
+
+# Environment variables / secrets
+.env
+
+# Media files (QR codes)
+media/
+
+# VS Code
+.vscode/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Django migrations (optional - keep if you want)
+# */migrations/
+
+# Compiled files
+*.egg-info/
+dist/
+build/

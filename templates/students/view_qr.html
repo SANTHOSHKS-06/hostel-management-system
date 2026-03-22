@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student QR Code — Hostel MS</title>
+  <link rel="stylesheet" href="{% static 'css/dark.css' %}">
+  <style>@media print{.navbar,.back-link,.btn-print{display:none}.qr-card{border:none}}</style>
+</head>
+<body>
+<nav class="navbar">
+  <a class="navbar-brand" href="/"><span class="brand-dot"></span>Hostel <span>MS</span></a>
+  <div class="navbar-right">
+    <a href="/logout/" class="btn btn-outline btn-sm">Sign Out</a>
+  </div>
+</nav>
+<div class="page-header">
+  <div>
+    <div class="page-kicker">Identity</div>
+    <div class="page-title">Student QR Code</div>
+  </div>
+</div>
+<div class="container-sm">
+  <a href="javascript:history.back()" class="back-link">← Back</a>
+  {% if error %}
+    <div class="msg msg-error">{{ error }}</div>
+  {% else %}
+  <div class="qr-card card" style="text-align:center">
+    <div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--blue);margin-bottom:14px">Gate Pass Identity</div>
+    <div style="font-size:22px;font-weight:700;letter-spacing:-0.02em;color:var(--text);margin-bottom:4px">{{ student.name }}</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:2px">{{ student.department }}</div>
+    <div style="font-size:12px;color:var(--dim);margin-bottom:20px">Room {{ student.room_number }} · {{ student.roll_number }}</div>
+    <div style="height:1px;background:var(--border);margin-bottom:20px"></div>
+    {% if student.qr_code %}
+      <div class="qr-img-wrap">
+        <img src="{{ student.qr_code.url }}" width="200" height="200" alt="QR Code">
+      </div>
+      <div class="qr-uid">{{ student.student_uid }}</div>
+      <div style="height:1px;background:var(--border);margin:20px 0"></div>
+      <button class="btn btn-blue btn-print" onclick="window.print()">Print / Save QR →</button>
+    {% else %}
+      <div style="color:var(--muted);font-size:14px;padding:20px">QR code not generated yet.</div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+</body>
+</html>

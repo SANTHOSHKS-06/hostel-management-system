@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Students — Hostel MS</title>
+  <link rel="stylesheet" href="{% static 'css/dark.css' %}">
+</head>
+<body>
+<nav class="navbar">
+  <a class="navbar-brand" href="/warden/"><span class="brand-dot" style="background:var(--green)"></span>Hostel <span>MS</span></a>
+  <div class="navbar-right">
+    <span class="navbar-role" style="color:var(--green);border-color:rgba(34,197,94,0.3);background:var(--green-dim)">Warden</span>
+    <a href="/logout/" class="btn btn-outline btn-sm">Sign Out</a>
+  </div>
+</nav>
+<div class="page-header">
+  <div>
+    <div class="page-kicker">Directory</div>
+    <div class="page-title">All Students</div>
+    <div class="page-subtitle">{{ students|length }} registered students</div>
+  </div>
+  <a href="/students/register/" class="btn btn-green">+ Register Student</a>
+</div>
+<div class="container">
+  <a href="/warden/" class="back-link">← Back to Dashboard</a>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Roll No</th><th>Department</th><th>Room</th><th>Phone</th><th>QR Code</th></tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td><div class="td-primary">{{ s.name }}</div></td>
+          <td style="font-family:'JetBrains Mono',monospace;font-size:12px">{{ s.roll_number }}</td>
+          <td>{{ s.department }}</td>
+          <td>{{ s.room_number }}</td>
+          <td>{{ s.phone }}</td>
+          <td><a href="/students/qr/{{ s.id }}/" class="btn btn-blue btn-sm">View QR</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

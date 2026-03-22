@@ -1,0 +1,100 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Hostel Management</title>
+  <link rel="stylesheet" href="{% static 'css/dark.css' %}">
+</head>
+<body>
+<div class="login-wrap">
+
+  <div class="login-left">
+    <div>
+      <div class="login-logo">Hostel <span>MS</span></div>
+      <div class="login-tagline">Student Exit &amp; Pass Management</div>
+    </div>
+    <div>
+      <div class="login-feature">
+        <div class="login-feature-icon">📱</div>
+        <div>
+          <div class="login-feature-title">QR Code Gate System</div>
+          <div>Unique QR per student, scanned at both gates</div>
+        </div>
+      </div>
+      <div class="login-feature">
+        <div class="login-feature-icon">✅</div>
+        <div>
+          <div class="login-feature-title">Two-Checkpoint Verification</div>
+          <div>Hostel gate + College gate clearance</div>
+        </div>
+      </div>
+      <div class="login-feature">
+        <div class="login-feature-icon">🔔</div>
+        <div>
+          <div class="login-feature-title">Live Notifications</div>
+          <div>Instant alerts on approvals and overdue returns</div>
+        </div>
+      </div>
+      <div class="login-feature">
+        <div class="login-feature-icon">👥</div>
+        <div>
+          <div class="login-feature-title">4 Role Dashboards</div>
+          <div>Student, Warden, Security, Faculty portals</div>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--dim)">Django 6 · MySQL 8 · OpenCV · Python 3.13</div>
+  </div>
+
+  <div class="login-right">
+    <div class="login-form-box">
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--blue);margin-bottom:12px">Access Portal</div>
+      <div class="login-form-title">Welcome back</div>
+      <div class="login-form-sub">Sign in to your account to continue</div>
+
+      {% if error %}
+        <div class="msg msg-error">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" name="username" placeholder="Enter your username" required autofocus>
+        </div>
+        <div class="form-group" style="margin-bottom:24px">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Enter your password" required>
+        </div>
+        <button type="submit" class="btn btn-blue btn-full btn-lg">Sign In →</button>
+      </form>
+
+      <div class="divider"></div>
+
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Demo Credentials</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px">
+          <div style="font-size:10px;color:var(--blue);font-weight:600;text-transform:uppercase;margin-bottom:2px">Student</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">student1 / test1234</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px">
+          <div style="font-size:10px;color:var(--green);font-weight:600;text-transform:uppercase;margin-bottom:2px">Warden</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">warden1 / test1234</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px">
+          <div style="font-size:10px;color:var(--red);font-weight:600;text-transform:uppercase;margin-bottom:2px">Security</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">security1 / test1234</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px">
+          <div style="font-size:10px;color:var(--amber);font-weight:600;text-transform:uppercase;margin-bottom:2px">Faculty</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">faculty1 / test1234</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
