@@ -8,7 +8,7 @@
 </head>
 <body>
 <nav class="navbar">
-  <a class="navbar-brand" href="/{% if request.user.userprofile.role == 'faculty' %}faculty{% else %}warden{% endif %}/"><span class="brand-dot" style="background:var(--green)"></span>Hostel <span>MS</span></a>
+  <a class="navbar-brand" href="/{% if request.user.userprofile.role == 'security' %}security{% elif request.user.userprofile.role == 'faculty' %}faculty{% else %}warden{% endif %}/"><span class="brand-dot" style="background:var(--green)"></span>Hostel <span>MS</span></a>
   <div class="navbar-right">
     <span class="navbar-role" style="color:var(--green);border-color:rgba(34,197,94,0.3);background:var(--green-dim)">{{ request.user.userprofile.role|upper }}</span>
     <span class="navbar-user">{{ request.user.get_full_name|default:request.user.username }}</span>
@@ -23,7 +23,7 @@
   </div>
 </div>
 <div class="container">
-<a href="/{% if request.user.userprofile.role == 'faculty' %}faculty{% else %}warden{% endif %}/" class="back-link">← Back to Dashboard</a>
+<a href="/{% if request.user.userprofile.role == 'security' %}security{% elif request.user.userprofile.role == 'faculty' %}faculty{% else %}warden{% endif %}/" class="back-link">← Back to Dashboard</a>
   {% if overdue %}
     {% for p in overdue %}
     <div class="overdue-card">

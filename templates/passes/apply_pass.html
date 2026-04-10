@@ -2,51 +2,161 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Apply for Pass — Hostel MS</title>
   <link rel="stylesheet" href="{% static 'css/dark.css' %}">
+  <style>
+    input[type="date"],
+    input[type="datetime-local"] {
+      color-scheme: dark;
+      cursor: pointer;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) brightness(2);
+      cursor: pointer;
+      opacity: 0.7;
+      transition: opacity 0.18s ease;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator:hover,
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+    }
+    .pass-type-badge {
+      padding: 10px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pass-type-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .field-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
 </head>
 <body>
+
 <nav class="navbar">
-  <a class="navbar-brand" href="/student/"><span class="brand-dot"></span>Hostel <span>MS</span></a>
+  <a class="navbar-brand" href="/student/">
+    <span class="brand-dot"></span>Hostel <span>MS</span>
+  </a>
   <div class="navbar-right">
     <span class="navbar-role">Student</span>
+    <span class="navbar-user">{{ request.user.get_full_name|default:request.user.username }}</span>
     <a href="/logout/" class="btn btn-outline btn-sm">Sign Out</a>
   </div>
 </nav>
+
 <div class="page-header">
   <div>
     <div class="page-kicker">New Request</div>
-    <div class="page-title">Apply for Pass</div>
+    <div class="page-title">
+      {% if pass_type == 'outpass' %}Apply for Out-Pass{% else %}Apply for Leave{% endif %}
+    </div>
     <div class="page-subtitle">Fill in the details below and submit for warden approval</div>
   </div>
 </div>
+
 <div class="container-sm">
   <a href="/student/" class="back-link">← Back to Dashboard</a>
-  {% if error %}<div class="msg msg-error">{{ error }}</div>{% endif %}
+
+  {% if error %}
+    <div class="msg msg-error">{{ error }}</div>
+  {% endif %}
+
   <form method="POST">
     {% csrf_token %}
+
+    <!-- Pass Details -->
     <div class="form-section">
       <div class="form-section-title">Pass Details</div>
+
       <div class="form-group">
-        <label>Pass Type</label>{{ form.pass_type }}
+        <label>Pass Type</label>
+        {% if pass_type == 'outpass' %}
+        <div class="pass-type-badge">
+          <span class="pass-type-dot" style="background:var(--blue)"></span>
+          <span style="color:var(--blue)">Out Pass</span>
+        </div>
+        {% else %}
+        <div class="pass-type-badge">
+          <span class="pass-type-dot" style="background:var(--green)"></span>
+          <span style="color:var(--green)">Leave</span>
+        </div>
+        {% endif %}
+        {{ form.pass_type.as_hidden }}
       </div>
+
       <div class="form-group">
-        <label>Reason for Leave</label>{{ form.reason }}
+        <label>Reason</label>
+        {{ form.reason }}
+        <div class="field-hint">Briefly explain why you need this pass</div>
       </div>
+
       <div class="form-group">
-        <label>Destination</label>{{ form.destination }}
+        <label>Destination</label>
+        {{ form.destination }}
+        <div class="field-hint">Where are you going? e.g. city or district</div>
       </div>
+
     </div>
+
+    <!-- Schedule -->
     <div class="form-section">
       <div class="form-section-title">Schedule</div>
+
       <div class="form-row">
-        <div class="form-group"><label>Departure Date</label>{{ form.departure_date }}</div>
-        <div class="form-group"><label>Return By</label>{{ form.return_deadline }}</div>
+        <div class="form-group">
+          <label>Departure Date</label>
+          {{ form.departure_date }}
+          <div class="field-hint">Select the date you plan to leave</div>
+        </div>
+        <div class="form-group">
+          <label>Return By</label>
+          {{ form.return_deadline }}
+          <div class="field-hint">Select return date and time</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Summary box -->
+    <div style="background:var(--surface);border:1px solid var(--border);
+                border-radius:var(--radius-lg);padding:16px 20px;
+                margin-bottom:20px;display:flex;align-items:center;gap:12px;">
+      <div style="width:36px;height:36px;background:var(--blue-dim);border-radius:var(--radius);
+                  display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">
+        ℹ️
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;">
+          Before submitting
+        </div>
+        <div style="font-size:12px;color:var(--muted);">
+          Your request will be sent to the warden for approval. You will be notified once reviewed.
+        </div>
       </div>
     </div>
-    <button type="submit" class="btn btn-blue btn-full btn-lg">Submit Request →</button>
+
+    <button type="submit" class="btn btn-blue btn-full btn-lg">
+      Submit Request →
+    </button>
+
   </form>
 </div>
+
 </body>
 </html>

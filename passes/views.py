@@ -5,28 +5,32 @@ from .models import PassRequest
 from students.models import Student
 from django.utils import timezone
 from notifications.views import create_notification
-
 @login_required
-def apply_pass(request):
+def apply_pass(request, pass_type='outpass'):
     try:
         student = Student.objects.get(roll_number=request.user.username)
     except Student.DoesNotExist:
         return render(request, 'passes/apply_pass.html', {
             'error': 'Your student profile is not set up yet. Please contact the warden.',
-            'form': PassRequestForm()
+            'form': PassRequestForm(),
+            'pass_type': pass_type
         })
     if request.method == 'POST':
         form = PassRequestForm(request.POST)
         if form.is_valid():
             pass_req = form.save(commit=False)
             pass_req.student = student
+            pass_req.pass_type = pass_type
             pass_req.status = 'pending'
             pass_req.save()
             return redirect('pass_success')
     else:
-        form = PassRequestForm()
-    return render(request, 'passes/apply_pass.html', {'form': form, 'student': student})
-
+        form = PassRequestForm(initial={'pass_type': pass_type})
+    return render(request, 'passes/apply_pass.html', {
+        'form': form,
+        'student': student,
+        'pass_type': pass_type
+    })
 @login_required
 def pass_success(request):
     return render(request, 'passes/pass_success.html')

@@ -3,10 +3,26 @@ from django.contrib.auth.decorators import login_required
 from students.models import Student
 from passes.models import PassRequest
 from django.utils import timezone
-import cv2
-import numpy as np
+
+# OpenCV is optional — used only for server-side image QR decoding.
+# The live camera QR scanner (jsQR) works without it.
+try:
+    import cv2
+    import numpy as np
+    OPENCV_AVAILABLE = True
+except ImportError:
+    OPENCV_AVAILABLE = False
+
+try:
+    from .ocr_utils import extract_roll_number
+    OCR_AVAILABLE = True
+except (ImportError, Exception):
+    OCR_AVAILABLE = False
 
 def decode_qr(image_file):
+    """Server-side QR decode from uploaded image. Requires OpenCV."""
+    if not OPENCV_AVAILABLE:
+        return None  # Gracefully skip — client-side jsQR handles this
     img_array = np.frombuffer(image_file.read(), np.uint8)
     img = cv2.imdecode(img_array, cv2.IMREAD_COLOR)
     detector = cv2.QRCodeDetector()
@@ -16,9 +32,12 @@ def decode_qr(image_file):
 @login_required
 def hostel_gate_scan(request):
     result = None
-    if request.method == 'POST' and request.FILES.get('qr_image'):
+    if request.method == 'POST':
         try:
-            uid = decode_qr(request.FILES['qr_image'])
+            uid = request.POST.get('qr_data')
+            if not uid and request.FILES.get('qr_image'):
+                uid = decode_qr(request.FILES['qr_image'])
+
             if uid:
                 student = Student.objects.get(student_uid=uid)
                 active_pass = PassRequest.objects.filter(
@@ -57,9 +76,12 @@ def hostel_gate_scan(request):
 @login_required
 def college_gate_scan(request):
     result = None
-    if request.method == 'POST' and request.FILES.get('qr_image'):
+    if request.method == 'POST':
         try:
-            uid = decode_qr(request.FILES['qr_image'])
+            uid = request.POST.get('qr_data')
+            if not uid and request.FILES.get('qr_image'):
+                uid = decode_qr(request.FILES['qr_image'])
+
             if uid:
                 student = Student.objects.get(student_uid=uid)
                 active_pass = PassRequest.objects.filter(
@@ -94,3 +116,49 @@ def college_gate_scan(request):
         except Exception as e:
             result = {'status': 'error', 'message': str(e)}
     return render(request, 'gate/college_gate.html', {'result': result})
+
+@login_required
+def id_card_scan(request):
+    result = None
+    if request.method == 'POST' and request.FILES.get('id_image'):
+        if not OCR_AVAILABLE:
+            result = {'status': 'error', 'message': 'ID card scanning is not available on this server. Please use the QR code scanner instead.'}
+        else:
+            try:
+                image_file = request.FILES['id_image']
+                roll_number = extract_roll_number(image_file)
+
+                if roll_number:
+                    try:
+                        student = Student.objects.get(roll_number=roll_number)
+                        active_pass = PassRequest.objects.filter(
+                            student=student,
+                            status='approved',
+                            return_deadline__gte=timezone.now()
+                        ).first()
+
+                        if active_pass:
+                            result = {
+                                'status': 'allowed',
+                                'student': student,
+                                'pass': active_pass,
+                                'roll_number': roll_number,
+                            }
+                        else:
+                            result = {
+                                'status': 'denied',
+                                'student': student,
+                                'roll_number': roll_number,
+                            }
+                    except Student.DoesNotExist:
+                        result = {
+                            'status': 'not_found',
+                            'roll_number': roll_number,
+                        }
+                else:
+                    result = {'status': 'unreadable'}
+
+            except Exception as e:
+                result = {'status': 'error', 'message': str(e)}
+
+    return render(request, 'gate/id_card_scan.html', {'result': result})

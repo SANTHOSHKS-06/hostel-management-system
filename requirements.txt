@@ -1,6 +1,19 @@
+# Core
 Django>=6.0
 mysqlclient
+
+# QR Code generation
 qrcode[pil]
 pillow
+
+# Background tasks (pass expiry checks)
 django-apscheduler
-opencv-python
+
+# Static files serving in production
+whitenoise
+
+# Environment variable loading (optional - for local dev)
+python-dotenv
+
+# opencv-python is excluded — too large for free hosting.
+# Install manually on local dev only: pip install opencv-python

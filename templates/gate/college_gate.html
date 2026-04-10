@@ -2,84 +2,375 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>College Gate Scanner — Hostel MS</title>
   <link rel="stylesheet" href="{% static 'css/dark.css' %}">
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <style>
+    .scan-tabs { display:flex; gap:1px; background:var(--border); border-radius:var(--radius); overflow:hidden; margin-bottom:20px; }
+    .scan-tab { flex:1; padding:10px; text-align:center; font-size:13px; font-weight:600; cursor:pointer; background:var(--surface2); color:var(--muted); border:none; transition:all 0.15s ease; }
+    .scan-tab.active { background:var(--red); color:#fff; }
+    .scan-tab:hover:not(.active) { background:var(--border2); color:var(--text); }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+    #video-wrap { position:relative; width:100%; border-radius:var(--radius-lg); overflow:hidden; background:#000; aspect-ratio:1; }
+    #camera-video { width:100%; height:100%; object-fit:cover; display:block; }
+    .scan-overlay { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:80%; aspect-ratio:1; border:2px solid var(--red); border-radius:var(--radius); pointer-events:none; transition: all 0.3s ease; }
+    .scan-overlay.detected { border-color: var(--green); transform: translate(-50%, -50%) scale(1.05); border-width: 4px; }
+    .scan-corner { position:absolute; width:20px; height:20px; border-color:inherit; border-style:solid; }
+    .scan-corner.tl { top:-2px; left:-2px; border-width:3px 0 0 3px; border-radius:4px 0 0 0; }
+    .scan-corner.tr { top:-2px; right:-2px; border-width:3px 3px 0 0; border-radius:0 4px 0 0; }
+    .scan-corner.bl { bottom:-2px; left:-2px; border-width:0 0 3px 3px; border-radius:0 0 0 4px; }
+    .scan-corner.br { bottom:-2px; right:-2px; border-width:0 3px 3px 0; border-radius:0 0 4px 0; }
+    @keyframes scanline { 0% { top:20%; opacity: 0.5; } 50% { opacity: 1; } 100% { top:80%; opacity: 0.5; } }
+    .scan-line { position:absolute; left:10%; right:10%; height:3px; background:var(--red); box-shadow: 0 0 15px var(--red); animation: scanline 2.5s ease-in-out infinite; border-radius: 10px; }
+    .scan-overlay.detected .scan-line { display: none; }
+    #canvas { display:none; }
+    #camera-status { text-align:center; font-size:12px; color:var(--muted); margin-top:8px; min-height:20px; }
+    .processing { display:none; text-align:center; padding:20px; }
+    .processing.active { display:block; }
+    .spinner { width:32px; height:32px; border:3px solid var(--border2); border-top-color:var(--red); border-radius:50%; animation:spin 0.8s linear infinite; margin:0 auto 12px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+  </style>
 </head>
-<body>
+<body data-has-result="{% if result %}true{% else %}false{% endif %}">
+
+
 <nav class="navbar">
-  <a class="navbar-brand" href="/security/"><span class="brand-dot" style="background:var(--red)"></span>Hostel <span>MS</span></a>
+  <a class="navbar-brand" href="/security/">
+    <span class="brand-dot" style="background:var(--red)"></span>Hostel <span>MS</span>
+  </a>
   <div class="navbar-right">
     <span class="navbar-role" style="color:var(--red);border-color:rgba(239,68,68,0.3);background:var(--red-dim)">College Gate</span>
     <a href="/logout/" class="btn btn-outline btn-sm">Sign Out</a>
   </div>
 </nav>
+
 <div class="page-header">
   <div>
     <div class="page-kicker" style="color:var(--red)">Checkpoint 2</div>
     <div class="page-title">College Gate Scanner</div>
-    <div class="page-subtitle">Student must be cleared at hostel gate before campus exit</div>
+    <div class="page-subtitle">Auto-Scan for student QR code to verify campus exit instantly</div>
   </div>
 </div>
+
 <div class="container-sm">
   <a href="/security/" class="back-link">← Back to Dashboard</a>
 
-  <div class="card">
-    <form method="POST" enctype="multipart/form-data">
-      {% csrf_token %}
-      <div class="upload-area">
-        <label class="upload-label" for="qr-input">
-          <span class="upload-icon">📷</span>
-          <div class="upload-title">Upload QR Code Image</div>
-          <div class="upload-sub">Verify hostel gate clearance before allowing campus exit</div>
-        </label>
-        <input type="file" id="qr-input" name="qr_image" accept="image/*" capture="environment"
-               onchange="document.getElementById('file-name').textContent = this.files[0].name">
-        <div id="file-name"></div>
+  <!-- Scanner Card (Will be hidden on SUCCESS OR ERROR) -->
+  <div class="card" id="scanner-interface" {% if result %}style="display:none"{% else %}style="margin-bottom:20px"{% endif %}>
+    
+    <!-- Tabs -->
+    <div class="scan-tabs">
+      <button class="scan-tab active" id="tab-btn-camera" onclick="switchTab('camera')">Live Camera</button>
+      <button class="scan-tab" id="tab-btn-upload" onclick="switchTab('upload')">Upload Photo</button>
+    </div>
+
+    <!-- Camera Tab -->
+    <div class="tab-panel active" id="tab-camera">
+      <div id="video-wrap">
+        <video id="camera-video" autoplay playsinline></video>
+        <canvas id="canvas"></canvas>
+        <div class="scan-overlay" id="scan-overlay">
+          <div class="scan-corner tl"></div>
+          <div class="scan-corner tr"></div>
+          <div class="scan-corner bl"></div>
+          <div class="scan-corner br"></div>
+          <div class="scan-line"></div>
+        </div>
       </div>
-      <button type="submit" class="btn btn-red btn-full btn-lg">Verify QR Code →</button>
-    </form>
+      <div id="camera-status">Initializing camera...</div>
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button class="btn btn-outline btn-full" id="flip-btn" onclick="flipCamera()">
+          🔄 Flip Camera
+        </button>
+      </div>
+    </div>
+
+    <!-- Upload Tab -->
+    <div class="tab-panel" id="tab-upload">
+      <form method="POST" enctype="multipart/form-data" id="upload-form">
+        {% csrf_token %}
+        <div class="upload-area">
+          <label class="upload-label" for="qr-input">
+            <span class="upload-icon">📷</span>
+            <div class="upload-title">Upload QR Code Image</div>
+            <div class="upload-sub">Select a photo from your device</div>
+          </label>
+          <input type="file" id="qr-input" name="qr_image" accept="image/*"
+                 onchange="document.getElementById('file-name').textContent = this.files[0].name">
+          <div id="file-name"></div>
+        </div>
+        <button type="submit" class="btn btn-red btn-full btn-lg">Verify QR Code →</button>
+      </form>
+    </div>
+
+    <!-- Processing indicator -->
+    <div class="processing" id="processing">
+      <div class="spinner"></div>
+      <div style="font-size:13px;color:var(--muted)" id="processing-text">Verifying...</div>
+    </div>
+
   </div>
 
-  {% if result %}
-    {% if result.status == 'allowed' %}
-    <div class="result-wrap result-allowed">
-      <span class="result-icon">✅</span>
-      <div class="result-headline">{% if result.action == 'exit' %}Campus Exit Allowed{% else %}Campus Entry Recorded{% endif %}</div>
-      <div style="height:1px;background:rgba(34,197,94,0.2);margin:16px 0"></div>
-      <div class="result-detail"><strong>{{ result.student.name }}</strong></div>
-      <div class="result-detail">Room {{ result.student.room_number }} · {{ result.student.department }}</div>
-      <div class="result-detail">Roll No: {{ result.student.roll_number }}</div>
-      <div class="result-detail">Return by: <strong style="color:var(--amber)">{{ result.pass.return_deadline }}</strong></div>
-      <span class="badge badge-blue" style="margin-top:12px">{{ result.pass.get_pass_type_display }}</span>
-    </div>
+  <div id="result-container">
+    {% if result %}
+      {% if result.status == 'allowed' %}
+      <div class="result-wrap result-allowed">
+        <span class="result-icon">✅</span>
+        <div class="result-headline">{% if result.action == 'exit' %}Campus Exit Allowed{% else %}Campus Entry Recorded{% endif %}</div>
+        <div style="height:1px;background:rgba(34,197,94,0.2);margin:16px 0"></div>
+        <div class="result-detail"><strong>{{ result.student.name }}</strong></div>
+        <div class="result-detail">Room {{ result.student.room_number }} · {{ result.student.department }}</div>
+        <div class="result-detail">Roll No: {{ result.student.roll_number }}</div>
+        <div class="result-detail">Return by: <strong style="color:var(--amber)">{{ result.pass.return_deadline }}</strong></div>
+        <span class="badge badge-blue" style="margin-top:12px">{{ result.pass.get_pass_type_display }}</span>
+      </div>
+      
+      <div style="margin-top:16px;">
+         <button class="btn btn-red btn-full btn-lg" onclick="resetScanner()">Scan Next Student →</button>
+      </div>
 
-    {% elif result.status == 'denied' %}
-    <div class="result-wrap result-denied">
-      <span class="result-icon">❌</span>
-      <div class="result-headline">Not Cleared at Hostel Gate</div>
-      <div style="height:1px;background:rgba(239,68,68,0.2);margin:16px 0"></div>
-      <div class="result-detail"><strong>{{ result.student.name }}</strong></div>
-      <div class="result-detail">Student has not been scanned at the hostel gate yet.</div>
-    </div>
+      {% elif result.status == 'denied' %}
+      <div class="result-wrap result-denied">
+        <span class="result-icon">❌</span>
+        <div class="result-headline">Not Cleared at Hostel Gate</div>
+        <div style="height:1px;background:rgba(239,68,68,0.2);margin:16px 0"></div>
+        <div class="result-detail"><strong>{{ result.student.name }}</strong></div>
+        <div class="result-detail">Student has not been scanned at the hostel gate yet.</div>
+      </div>
 
-    {% elif result.status == 'invalid' %}
-    <div class="result-wrap result-invalid">
-      <span class="result-icon">⚠️</span>
-      <div class="result-headline">Invalid QR Code</div>
-      <div style="height:1px;background:rgba(245,158,11,0.2);margin:16px 0"></div>
-      <div class="result-detail">Could not read the QR code. Try again with a clearer image.</div>
-    </div>
+      <div style="margin-top:16px;">
+         <button class="btn btn-outline btn-full btn-lg" onclick="resetScanner()">Try Again</button>
+      </div>
 
-    {% else %}
-    <div class="result-wrap result-invalid">
-      <span class="result-icon">⚠️</span>
-      <div class="result-headline">Error</div>
-      <div style="height:1px;background:rgba(245,158,11,0.2);margin:16px 0"></div>
-      <div class="result-detail">{{ result.message }}</div>
-    </div>
+      {% elif result.status == 'invalid' %}
+      <div class="result-wrap result-invalid">
+        <span class="result-icon">⚠️</span>
+        <div class="result-headline">Invalid QR Code</div>
+        <div style="height:1px;background:rgba(245,158,11,0.2);margin:16px 0"></div>
+        <div class="result-detail">Could not read the QR code or ID not recognized.</div>
+      </div>
+
+      <div style="margin-top:16px;">
+         <button class="btn btn-outline btn-full btn-lg" onclick="resetScanner()">Try Again</button>
+      </div>
+
+      {% else %}
+      <div class="result-wrap result-invalid">
+        <span class="result-icon">⚠️</span>
+        <div class="result-headline">Error</div>
+        <div style="height:1px;background:rgba(245,158,11,0.2);margin:16px 0"></div>
+        <div class="result-detail">{{ result.message }}</div>
+      </div>
+      <div style="margin-top:16px;">
+        <button class="btn btn-outline btn-full btn-lg" onclick="resetScanner()">Reset</button>
+      </div>
+      {% endif %}
     {% endif %}
-  {% endif %}
+  </div>
+
+  <form id="hidden-csrf-form">{% csrf_token %}</form>
 </div>
+
+<script>
+let stream = null;
+let facingMode = 'environment';
+let isScanning = false;
+let stopLoop = false;
+
+function switchTab(tab) {
+  // Update Tabs
+  document.querySelectorAll('.scan-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-btn-' + tab).classList.add('active');
+
+  // Update Panels
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+
+  if (tab === 'camera') {
+    startCamera();
+  } else {
+    stopCamera();
+    // Explicitly hide the video element if browser doesn't do it via class
+    const video = document.getElementById('camera-video');
+    if (video) video.pause();
+  }
+}
+
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: facingMode, width: { ideal: 1280 }, height: { ideal: 1280 } }
+    });
+    document.getElementById('camera-video').srcObject = stream;
+    document.getElementById('camera-status').textContent = 'Auto-Scanning Active — align QR code';
+    document.getElementById('camera-status').style.color = 'var(--red)';
+    
+    stopLoop = false;
+    requestAnimationFrame(scanLoop);
+  } catch(e) {
+    document.getElementById('camera-status').textContent = 'Camera access denied or unavailable';
+    document.getElementById('camera-status').style.color = 'var(--red)';
+  }
+}
+
+function stopCamera() {
+  stopLoop = true;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+}
+
+function flipCamera() {
+  facingMode = facingMode === 'environment' ? 'user' : 'environment';
+  stopCamera();
+  startCamera();
+}
+
+function scanLoop() {
+  if (stopLoop) return;
+  const video = document.getElementById('camera-video');
+  if (video.readyState === video.HAVE_ENOUGH_DATA) {
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.height = video.videoHeight;
+    canvas.width = video.videoWidth;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const code = jsQR(imageData.data, imageData.width, imageData.height, {
+      inversionAttempts: "dontInvert",
+    });
+
+    if (code) {
+      document.getElementById('scan-overlay').classList.add('detected');
+      document.getElementById('camera-status').textContent = 'QR Detected! Verifying...';
+      sendRequest(code.data);
+      return; // Stop animation loop
+    }
+  }
+  requestAnimationFrame(scanLoop);
+}
+
+function captureManual() {
+  const video = document.getElementById('camera-video');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.height = video.videoHeight;
+  canvas.width = video.videoWidth;
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const code = jsQR(imageData.data, imageData.width, imageData.height, {
+    inversionAttempts: "dontInvert",
+  });
+  
+  if (code) {
+    sendRequest(code.data);
+  } else {
+    // If auto-detect fails, send the image for server-side decoding
+    canvas.toBlob(blob => sendImageBlob(blob), 'image/jpeg', 0.9);
+  }
+}
+
+async function sendRequest(qrData) {
+  stopCamera();
+  showProcessing();
+  
+  const formData = new FormData();
+  formData.append('qr_data', qrData);
+  const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+  formData.append('csrfmiddlewaretoken', csrfToken);
+
+  try {
+    const response = await fetch('/gate/college/', {
+      method: 'POST',
+      headers: { 'X-CSRFToken': csrfToken },
+      body: formData
+    });
+    handleResponse(response);
+  } catch (err) {
+    alert('Network error');
+    resetScanner();
+  }
+}
+
+async function sendImageBlob(blob) {
+  stopCamera();
+  showProcessing();
+  
+  const formData = new FormData();
+  formData.append('qr_image', blob, 'capture.jpg');
+  const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+  formData.append('csrfmiddlewaretoken', csrfToken);
+
+  try {
+    const response = await fetch('/gate/college/', {
+      method: 'POST',
+      headers: { 'X-CSRFToken': csrfToken },
+      body: formData
+    });
+    handleResponse(response);
+  } catch (err) {
+    alert('Network error');
+    resetScanner();
+  }
+}
+
+async function handleResponse(response) {
+  if (response.ok) {
+    const html = await response.text();
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+    
+    // Check if result is 'allowed' in the returned HTML
+    const isAllowed = doc.querySelector('.result-allowed') !== null;
+    
+    // ALWAYS hide scanner interface when a result is handled
+    document.getElementById('scanner-interface').style.display = 'none';
+      // For non-allowed results, we still hidden scanner but ensured camera is stopped
+      const processing = document.getElementById('processing');
+      if (processing) processing.classList.remove('active');
+    
+    document.getElementById('result-container').innerHTML = doc.getElementById('result-container').innerHTML;
+  } else {
+    alert('Error: ' + response.status);
+    resetScanner();
+  }
+}
+
+function showProcessing() {
+  document.getElementById('tab-camera').style.display = 'none';
+  document.getElementById('tab-upload').style.display = 'none';
+  document.querySelector('.scan-tabs').style.display = 'none';
+  document.getElementById('processing').classList.add('active');
+}
+
+function resetScanner() {
+  // If result is shown but scanner is hidden, show scanner and clear result
+  const scanner = document.getElementById('scanner-interface');
+  if (scanner.style.display === 'none') {
+    scanner.style.display = 'block';
+    
+    // Restore tab visibility
+    document.querySelector('.scan-tabs').style.display = 'flex';
+    document.getElementById('tab-camera').style.display = 'block';
+    
+    document.getElementById('result-container').innerHTML = '';
+    startCamera();
+  } else {
+    // Already visible (probably an error case), just clear result and restart
+    document.getElementById('result-container').innerHTML = '';
+    startCamera();
+  }
+}
+
+const hasResult = document.body.dataset.hasResult === 'true';
+if (!hasResult) {
+  startCamera();
+}
+window.addEventListener('beforeunload', stopCamera);
+</script>
+
 </body>
 </html>

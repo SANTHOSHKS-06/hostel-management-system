@@ -25,8 +25,18 @@
   <a href="/student/" class="back-link">← Back to Dashboard</a>
   {% if notifications %}
     {% for n in notifications %}
-    <div class="notif-item">
-      <div class="notif-msg">{{ n.message }}</div>
+    <div class="notif-item 
+      {% if 'APPROVED' in n.message %}notif-approved
+      {% elif 'REJECTED' in n.message %}notif-rejected
+      {% endif %}">
+      <div class="notif-msg">
+        {{ n.message }}
+        {% if 'APPROVED' in n.message %}
+          <span class="badge badge-approved" style="float: right;">Approved</span>
+        {% elif 'REJECTED' in n.message %}
+          <span class="badge badge-rejected" style="float: right;">Rejected</span>
+        {% endif %}
+      </div>
       <div class="notif-time">{{ n.sent_at|date:"d M Y, h:i A" }}</div>
     </div>
     {% endfor %}
